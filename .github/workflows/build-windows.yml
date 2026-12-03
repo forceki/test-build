@@ -1,0 +1,23 @@
+name: Build Windows exe
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r build_tools/requirements-win.txt
+      - run: python build_tools/make_module.py NIL_DGR_ML_Generation_Tool.py nil_app.py
+      - run: >
+          pyinstaller --onefile --name NIL_Tool --paths . --hidden-import nil_app
+          --collect-all gradio --collect-all gradio_client --collect-all safehttpx --collect-all groovy
+          --collect-all plotly --collect-all xgboost --collect-all iapws --collect-all sklearn
+          --collect-submodules scipy build_tools/launcher.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NIL_Tool-windows
+          path: dist/NIL_Tool.exe
